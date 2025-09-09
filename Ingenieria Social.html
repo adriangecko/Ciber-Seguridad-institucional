@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Prueba de Concienciación - Ingeniería Social (QR)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:20px; background:#f7f8fb; color:#111; }
+  .container { max-width:900px; margin:0 auto; background:white; border-radius:12px; padding:20px; box-shadow:0 6px 18px rgba(10,20,40,0.08); }
+  h1 { margin-top:0; font-size:1.6rem; }
+  .lead { color:#334155; }
+  .qr-box { display:flex; gap:20px; align-items:center; margin-top:18px; }
+  #qrcode { width:200px; height:200px; padding:8px; background:white; border-radius:8px; box-shadow:0 6px 12px rgba(2,6,23,0.06); display:flex; align-items:center; justify-content:center; }
+  .controls { margin-left:auto; display:flex; gap:8px; flex-direction:column; }
+  input[type="text"] { width:380px; padding:8px 10px; border-radius:8px; border:1px solid #d1d5db; }
+  button { padding:8px 12px; border-radius:8px; border:0; cursor:pointer; background:#0b63d6; color:white; }
+  button.secondary { background:#64748b; }
+  .notice { margin-top:18px; background:#fffbeb; border:1px solid #fef3c7; padding:12px; border-radius:8px; color:#794c00; }
+  .section { margin-top:18px; }
+  .download-link { display:inline-block; margin-top:10px; }
+  @media (max-width:680px){ .qr-box{flex-direction:column; align-items:flex-start} input[type="text"]{width:100%} .controls{width:100%}}
+  /* Print-friendly */
+  @media print {
+    body { background:white; }
+    .container { box-shadow:none; }
+    .no-print { display:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>Prueba de Concienciación — Ingeniería Social (QR)</h1>
+    <p class="lead">Esta página está diseñada para mostrar a los participantes cómo un QR puede dirigir a cualquier sitio. <strong>No recopila credenciales ni datos personales.</strong></p>
+
+    <div class="section notice" id="warning">
+      <strong>Mensaje para quien escaneó:</strong>
+      <p id="awarenessMessage">¡Atención! Has accedido a una página de concientización: esta prueba formativa simula un posible ataque de ingeniería social mediante un código QR. Un QR puede llevar a páginas legítimas o maliciosas — antes de interactuar con formularios o descargar archivos, verifica la fuente. Si te pidieron credenciales o instalar un archivo, detente y consulta con TI.</p>
+    </div>
+
+    <div class="section">
+      <h3>Consejos rápidos (para todos)</h3>
+      <ul>
+        <li>Antes de abrir la URL que muestra el QR, revisa la dirección completa. Si parece extraña (dominios largos, errores de ortografía), no procedas.</li>
+        <li>Nunca descargues ejecutables ni instales apps desde un QR sin confirmación oficial.</li>
+        <li>Si un QR pide credenciales, verifícalo con el remitente por otro canal (teléfono, correo oficial).</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+// Usaremos la librería QRCode.js desde CDN
+(function loadScript(url, cb){
+  var s = document.createElement('script');
+  s.src = url;
+  s.onload = cb;
+  s.onerror = cb;
+  document.head.appendChild(s);
+})('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js', init);
+
+function init(){
+  // Elementos
+  const qDiv = document.getElementById('qrcode');
+  const targetInput = document.getElementById('target');
+  const generateBtn = document.getElementById('generate');
+  const downloadBtn = document.getElementById('download');
+  const printBtn = document.getElementById('print');
+  const downloadLink = document.getElementById('downloadLink');
+
+  // Por defecto apuntamos a esta misma página (explicativo)
+  const defaultURL = window.location.href;
+  targetInput.value = defaultURL;
+
+  // Crear QR inicial
+  let qr = new QRCode(qDiv, {
+    text: targetInput.value,
+    width: 200,
+    height: 200,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  function regenerate(url){
+    qDiv.innerHTML = '';
+    qr = new QRCode(qDiv, {
+      text: url,
+      width: 200,
+      height: 200,
+      correctLevel: QRCode.CorrectLevel.H
+    });
+    // ocultar link anterior
+    downloadLink.style.display = 'none';
+  }
+
+  generateBtn.addEventListener('click', function(){
+    const url = (targetInput.value || '').trim();
+    if(!url){
+      alert('Introduce una URL válida o deja la página por defecto.');
+      return;
+    }
+    // Añadir esquema si hace falta
+    const hasScheme = /^https?:\/\//i.test(url);
+    const finalUrl = hasScheme ? url : ('https://' + url);
+    regenerate(finalUrl);
+  });
+
+  // descarga como PNG usando canvas (convertimos el img/svg a canvas)
+  downloadBtn.addEventListener('click', function(){
+    // QRCode.js crea un <img> dentro del contenedor; también puede crear <canvas>.
+    // Buscamos la imagen o canvas y la convertimos a dataURL.
+    const img = qDiv.querySelector('img');
+    const canvas = qDiv.querySelector('canvas');
+
+    if(img){
+      // crear canvas temporal y dibujar la imagen
+      const temp = document.createElement('canvas');
+      temp.width = img.naturalWidth;
+      temp.height = img.naturalHeight;
+      const ctx = temp.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,temp.width,temp.height);
+      ctx.drawImage(img,0,0);
+      const dataUrl = temp.toDataURL('image/png');
+      downloadLink.href = dataUrl;
+      downloadLink.style.display = 'inline-block';
+      downloadLink.click();
+    } else if(canvas){
+      const dataUrl = canvas.toDataURL('image/png');
+      downloadLink.href = dataUrl;
+      downloadLink.style.display = 'inline-block';
+      downloadLink.click();
+    } else {
+      alert('No se encontró el QR para descargar. Genera el QR primero.');
+    }
+  });
+
+  printBtn.addEventListener('click', function(){
+    window.print();
+  });
+}
+</script>
+</body>
+</html>

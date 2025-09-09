@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Oferta limitada — Escanea y reclama</title>
+<style>
+  :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;}
+  body{margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;background:linear-gradient(180deg,#071029 0%,#071733 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,.6);max-width:720px;width:100%;}
+  h1{margin:0 0 6px;font-size:1.6rem}
+  p.lead{margin:0 0 18px;color:var(--muted)}
+  .cta{display:flex;gap:12px;align-items:center}
+  button{background:var(--accent);border:0;padding:12px 18px;border-radius:10px;color:#042;cursor:pointer;font-weight:600}
+  button.alt{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .reveal{margin-top:18px;padding:16px;border-radius:10px;background:rgba(255,255,255,0.02);display:none}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+  .tip{background:rgba(255,255,255,0.01);padding:10px;border-radius:8px}
+  footer{margin-top:16px;color:var(--muted);font-size:0.85rem}
+  .warning{background:#3b0b0b;color:#ffdada;padding:10px;border-radius:8px;margin-top:12px}
+</style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <h1 id="title">¡Oferta exclusiva para empleados! 🎁</h1>
+    <p class="lead">Reclama tu cupón digital — válido solo por hoy.</p>
+
+    <div class="cta">
+      <button id="claimBtn">Reclamar cupón</button>
+      <button id="learnBtn" class="alt">¿Qué es esto?</button>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <h2>Prueba de concienciación: ingeniería social</h2>
+      <p>Gracias por interactuar. Esta página simula un ataque de ingeniería social vía QR. No ingreses credenciales ni descargues nada.</p>
+
+      <div class="warning"><strong>Nota:</strong> Esta demostración es para educación en seguridad informática.</div>
+
+      <div class="tips" aria-live="polite">
+        <div class="tip">
+          <strong>¿Qué pasó?</strong>
+          <div>Un mensaje atractivo (oferta) intentó que escanearas un QR sin verificar la fuente.</div>
+        </div>
+        <div class="tip">
+          <strong>Cómo identificar riesgos</strong>
+          <div>Promesas urgentes, direcciones desconocidas al escanear, solicitudes de datos o descargas.</div>
+        </div>
+        <div class="tip">
+          <strong>Buenas prácticas</strong>
+          <div>Verifica remitente, no ingreses credenciales, usa el app institucional para validar ofertas.</div>
+        </div>
+
+    </div>
+
+      <h3 style="margin-top:12px">Consejos rápidos</h3>
+      <ul>
+        <li>No escanees QRs de origen desconocido o pegados en lugares públicos sin confirmación.</li>
+        <li>Antes de seguir un enlace, inspecciona la URL: ¿dominio institucional o extraño?</li>
+        <li>Si algo pide autenticación, contacta al departamento de tecnologías de la información.</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+  // Interacciones: revelar explicación
+  const btn = document.getElementById('claimBtn');
+  const learn = document.getElementById('learnBtn');
+  const reveal = document.getElementById('reveal');
+
+  btn.addEventListener('click', ()=> {
+    // simula que el usuario creyó en la oferta y luego revela mensaje
+    reveal.style.display = 'block';
+    reveal.scrollIntoView({behavior:'smooth'});
+  });
+  learn.addEventListener('click', ()=> {
+    reveal.style.display = reveal.style.display === 'block' ? 'none' : 'block';
+  });
+
+  // accesibilidad: toggle con tecla Enter
+  [btn, learn].forEach(b => b.setAttribute('tabindex','0'));
+</script>
+</body>
+</html>
